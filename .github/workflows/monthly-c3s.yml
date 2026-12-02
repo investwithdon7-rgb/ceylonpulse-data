@@ -8,14 +8,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: data-commit
-  cancel-in-progress: false
-
 jobs:
+  # The download can take an hour (CDS takes one request at a time), so it runs
+  # outside the data-commit lock; only the short commit job below holds it, and
+  # the hourly feeds keep running meanwhile.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +37,25 @@ jobs:
           restore-keys: c3s-
       - name: Build multi-model outlook
         run: python scripts/build_c3s_outlook.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3s-outlook
+          path: data/c3s-outlook.json
+          retention-days: 7
+
+  commit:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: data-commit
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: c3s-outlook
+          path: data
       - name: Commit updated data
         run: |
           git config user.name "ceylonpulse-bot"
