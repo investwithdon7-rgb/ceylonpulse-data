@@ -3,6 +3,7 @@ name: Daily climate data
 on:
   schedule:
     - cron: '30 0 * * *'   # 06:00 Sri Lanka time
+    - cron: '35 6 * * *'   # second slot: GitHub often drops or delays the first
   workflow_dispatch:
 
 # Each build runs through scripts/health.py: a source that fails keeps its previous
