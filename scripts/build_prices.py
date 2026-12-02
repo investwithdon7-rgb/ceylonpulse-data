@@ -96,25 +96,50 @@ def parse_table(page):
 
 
 def parse_notes(text):
-    """Page 1: 'Price of X increased in Y market ... due to ...' then 'p Market: 350.00 400.00'."""
+    """Page 1: 'Price of X increased in Y market ... due to ...' then a marker line,
+    'p' (up) or 'q' (down), with the prices. One market: 'p Pettah: 300.00 350.00'
+    (yesterday, today). Two markets come one token per line: 'q', 'Pettah:',
+    'Dambulla:', then yesterday for each market, then today for each."""
     notes, buf = [], []
     skip = re.compile(r'^(Daily Price Report|A Summary of Price|Yesterday\s+Today|Others|Price \(Rs|Rs\.)', re.I)
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or skip.match(line):
+    section = re.compile(r'^(Vegetables|Rice|Fish|Fruits|Other staples|Other Food Items|Coconut)\s*$', re.I)
+    numre = r'[\d,]+\.\d+'
+    lines = [l.strip() for l in text.splitlines()]
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if not line or skip.match(line) or section.match(line):
             continue
         if re.match(r'^\d+\s+The above', line):
             break
-        m = re.match(r'^([pq])\s*([A-Za-z ]+?)\s*:\s*([\d,]+\.\d+)\s+([\d,]+\.\d+)', line)
-        if m:
-            txt = re.sub(r'\s+', ' ', ' '.join(buf)).strip()
-            item = re.search(r'(?:price of|Wholesale price of)\s+(.+?)\s+(?:increased|declined|decreased|remained)', txt, re.I)
-            notes.append({'item': item.group(1) if item else None, 'market': m.group(2).strip(),
-                          'from': num(m.group(3)), 'to': num(m.group(4)),
-                          'dir': 'up' if m.group(1) == 'p' else 'down', 'text': txt})
-            buf = []
-        elif re.match(r'^[A-Z][a-z]', line) or buf:
-            buf.append(line)
+        m = re.match(r'^([pq])(?:\s+(.*))?$', line)
+        if not m or not (m.group(2) is None or re.match(r'[A-Za-z ]+:', m.group(2))):
+            if re.match(r'^[A-Z][a-z]', line) or buf:
+                buf.append(line)
+            continue
+        # Marker: gather market names and numbers from this and the following lines
+        toks = re.findall(r'[A-Za-z][A-Za-z ]*?:|' + numre, m.group(2) or '')
+        while i < len(lines) and re.fullmatch(r'(?:[A-Za-z][A-Za-z ]*:\s*)?(?:' + numre + r'\s*)*', lines[i]) and lines[i]:
+            toks += re.findall(r'[A-Za-z][A-Za-z ]*?:|' + numre, lines[i])
+            i += 1
+        markets = [t[:-1].strip() for t in toks if t.endswith(':')]
+        nums = [num(t) for t in toks if not t.endswith(':')]
+        pairs = {}
+        if markets and len(nums) == 2 * len(markets):
+            inline = all(toks[k * 3].endswith(':') for k in range(len(markets))) if len(toks) == 3 * len(markets) else False
+            for k, mk in enumerate(markets):
+                pairs[mk] = (nums[2 * k], nums[2 * k + 1]) if inline else (nums[k], nums[len(markets) + k])
+        txt = re.sub(r'\s+', ' ', ' '.join(buf)).strip()
+        buf = []
+        if not pairs:
+            continue
+        # Several markets: headline the one that moved most
+        mk = max(pairs, key=lambda k: abs(pairs[k][1] - pairs[k][0]) / (pairs[k][0] or 1))
+        item = re.search(r'(?:price of|Wholesale price of)\s+(.+?)\s+(?:increased|declined|decreased|remained)', txt, re.I)
+        notes.append({'item': item.group(1) if item else None, 'market': mk,
+                      'from': pairs[mk][0], 'to': pairs[mk][1],
+                      'dir': 'up' if m.group(1) == 'p' else 'down', 'text': txt})
     return notes
 
 
