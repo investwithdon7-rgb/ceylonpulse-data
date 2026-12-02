@@ -139,7 +139,9 @@ def parse_notes(text):
         item = re.search(r'(?:price of|Wholesale price of)\s+(.+?)\s+(?:increased|declined|decreased|remained)', txt, re.I)
         notes.append({'item': item.group(1) if item else None, 'market': mk,
                       'from': pairs[mk][0], 'to': pairs[mk][1],
-                      'dir': 'up' if m.group(1) == 'p' else 'down', 'text': txt})
+                      # the prices win if the report's arrow disagrees with them (5 Feb 2026)
+                      'dir': 'up' if pairs[mk][1] > pairs[mk][0] else 'down' if pairs[mk][1] < pairs[mk][0]
+                             else 'up' if m.group(1) == 'p' else 'down', 'text': txt})
     return notes
 
 
