@@ -81,12 +81,26 @@ def fetch(centre, system, years, month, leads, kind):
     path = os.path.join(CACHE, f'{centre}_{system}_{kind}_{years[0]}-{years[-1]}_m{month:02d}.nc')
     if os.path.exists(path) and os.path.getsize(path) > 0:
         return path
-    cdsapi.Client(quiet=True, progress=False).retrieve(DATASET, {
+    req = {
         'originating_centre': centre, 'system': system, 'variable': ['total_precipitation'],
         'product_type': ['monthly_mean'], 'year': [str(y) for y in years], 'month': [f'{month:02d}'],
         'leadtime_month': [str(l) for l in leads], 'data_format': 'netcdf', 'area': AREA,
-    }).download(path)
-    return path
+    }
+    # CDS rejects new jobs while too many of ours are queued for this dataset
+    # ("number queued requests ... has been reached"): requests run one at a
+    # time, and a rejected one waits and tries again.
+    for attempt in range(1, 7):
+        try:
+            cdsapi.Client(quiet=True, progress=False).retrieve(DATASET, req).download(path)
+            return path
+        except Exception as e:
+            if os.path.exists(path):
+                os.remove(path)
+            if attempt == 6:
+                raise
+            wait = 60 * attempt
+            print(f'  {centre} {system} {kind}: attempt {attempt} failed ({str(e)[:120]}); retrying in {wait}s')
+            time.sleep(wait)
 
 
 def read_mm(path, init_month_of_year, leads, years):
@@ -170,7 +184,7 @@ def main():
         return {'id': f'{c}-{s}', 'name': f'{CENTRES[c]} system {s}', 'members': members, 'res': res}
 
     models = []
-    with cf.ThreadPoolExecutor(max_workers=4) as ex:
+    with cf.ThreadPoolExecutor(max_workers=1) as ex:  # CDS queue limit: one job at a time
         for fut in cf.as_completed({ex.submit(run, cs): cs for cs in systems}):
             try:
                 models.append(fut.result())
