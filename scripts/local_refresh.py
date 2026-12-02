@@ -203,9 +203,26 @@ def refresh_prices(now):
     return not failed
 
 
+def nudge_feeds(now):
+    """GitHub drops most scheduled runs of the hourly feeds workflow; when the
+    last one started over 75 minutes ago, start one from here."""
+    runs = gh(f'{REPO}/actions/workflows/feeds.yml/runs?per_page=1').get('workflow_runs') or []
+    last = dt.datetime.fromisoformat(runs[0]['created_at'].replace('Z', '+00:00')) if runs else None
+    if last and now - last < dt.timedelta(minutes=75):
+        return
+    r = subprocess.run(['gh', 'workflow', 'run', 'feeds.yml', '-R', REPO.split('repos/', 1)[-1]],
+                       capture_output=True, text=True, encoding='utf-8')
+    log(f'feeds: last run {last:%Y-%m-%d %H:%M}Z, started one' if r.returncode == 0 and last
+        else f'feeds: dispatch {"ok" if r.returncode == 0 else "failed: " + (r.stderr or "")[:150]}')
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     ok = True
+    try:
+        nudge_feeds(now)
+    except Exception as e:
+        log(f'nudge_feeds: {e}')
     for job, name in ((refresh_fuel, 'fuel.json'), (refresh_economy, 'economy.json'), (refresh_prices, 'prices.json')):
         try:
             if is_due(name, now):
