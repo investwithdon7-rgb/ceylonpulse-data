@@ -235,6 +235,8 @@ def rivers():
         out.append({
             'basin': a.get('basin'), 'gauge': a.get('gauge'), 'level': lvl, 'rainMm': a.get('rain_fall'),
             'time': dt.datetime.fromtimestamp(a['CreationDate'] / 1000, dt.timezone.utc).isoformat(timespec='minutes'),
+            # unit from the Irrigation station register; only Nagalagam Street (Colombo) is in feet
+            'unit': 'ft' if (a.get('gauge') or '').strip().lower() == 'nagalagam street' else 'm',
             'alert': al, 'minor': mi, 'major': ma, 'status': status,
             'prevLevel': p.get('water_level') if p else None,
             'lat': round(g['y'], 4) if 'y' in g else None, 'lon': round(g['x'], 4) if 'x' in g else None,
