@@ -52,6 +52,9 @@ jobs:
       - name: Flood Monitor gauge observations and archive (Irrigation Dept, RiverNet)
         if: always()
         run: python scripts/health.py run flood-obs 6 scripts/build_flood_obs.py
+      - name: Flood Monitor rainfall (NBRO gauges, ECMWF grid)
+        if: always()
+        run: python scripts/health.py run flood-rain 6 scripts/build_flood_rain.py
       - name: Commit changed data
         if: always()
         run: |
