@@ -55,6 +55,9 @@ jobs:
       - name: Flood Monitor rainfall (NBRO gauges, ECMWF grid)
         if: always()
         run: python scripts/health.py run flood-rain 6 scripts/build_flood_rain.py
+      - name: Flood Monitor river flow outlook (GloFAS model via Open-Meteo, every 3 h)
+        if: always()
+        run: python scripts/health.py run flood-outlook 12 scripts/build_flood_outlook.py
       - name: Commit changed data
         if: always()
         run: |
