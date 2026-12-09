@@ -1,0 +1,49 @@
+name: Hourly keeper (starts the feeds job on time)
+
+# GitHub drops or delays most scheduled runs of feeds.yml (Dec 2026: gaps of 3-5 h even
+# with three cron slots an hour), which left rain gauges and other live feeds stale.
+# This workflow keeps the hourly rhythm itself: every 10 minutes it checks when feeds.yml
+# last started and starts it once that is 55 minutes or more ago. Each keeper run lasts
+# about 5.5 hours and then starts the next keeper, so the chain does not depend on cron;
+# the cron below only restarts the chain if it ever breaks (for example a GitHub outage).
+# No PC involved. Public repository: Actions minutes are free.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 */3 * * *'
+
+permissions:
+  actions: write     # to start feeds.yml and the next keeper with the workflow's own token
+  contents: read
+
+concurrency:
+  group: keeper      # never two keepers at once; a queued one waits for the running one
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Start feeds.yml whenever its last run is 55 min old
+        run: |
+          end=$(( $(date +%s) + 330 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            last=$(gh run list -R "$REPO" --workflow feeds.yml --limit 1 --json createdAt -q '.[0].createdAt' 2>/dev/null || true)
+            if [ -n "$last" ]; then age=$(( $(date +%s) - $(date -d "$last" +%s) )); else age=999999; fi
+            if [ "$age" -ge 3300 ]; then
+              if gh workflow run feeds.yml -R "$REPO"; then echo "$(date -u +%H:%MZ) started feeds (last run $(( age / 60 )) min ago)";
+              else echo "$(date -u +%H:%MZ) could not start feeds; will retry"; fi
+            else
+              echo "$(date -u +%H:%MZ) feeds ran $(( age / 60 )) min ago"
+            fi
+            sleep 600
+          done
+
+      - name: Hand over to the next keeper
+        if: always()
+        run: gh workflow run keeper.yml -R "$REPO" || echo "hand-over failed; the cron restarts the chain within 3 h"
