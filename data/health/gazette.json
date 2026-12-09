@@ -1,7 +1,0 @@
-{
- "failingSince": "2026-12-09T18:33:30+00:00",
- "feed": "gazette",
- "lastChecked": "2026-12-09T18:33:30+00:00",
- "lastError": "bills: page not parsed; kept previous; acts: page not parsed; kept previous",
- "maxHours": 48
-}
