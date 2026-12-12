@@ -1,7 +1,7 @@
 {
  "failingSince": "2026-12-10T23:25:14+00:00",
  "feed": "epidemiology",
- "lastChecked": "2026-12-11T15:28:52+00:00",
+ "lastChecked": "2026-12-12T14:56:46+00:00",
  "lastError": "exit 1: fetch failed https://www.epid.gov.lk/weekly-epidemiological-report curl: (22) The requested URL returned error: 500",
  "maxHours": 336
 }
