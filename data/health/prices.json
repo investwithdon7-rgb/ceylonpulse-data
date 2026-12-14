@@ -1,7 +1,0 @@
-{
- "failingSince": "2026-12-14T16:33:47+00:00",
- "feed": "prices",
- "lastChecked": "2026-12-14T16:33:47+00:00",
- "lastError": "prices: report list unavailable; keeping previous file",
- "maxHours": 50
-}
