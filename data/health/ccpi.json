@@ -1,0 +1,7 @@
+{
+ "failingSince": "2026-12-19T05:33:32+00:00",
+ "feed": "ccpi",
+ "lastChecked": "2026-12-19T05:33:32+00:00",
+ "lastError": "ccpi: a DCS table is unavailable; keeping previous file",
+ "maxHours": 100
+}
