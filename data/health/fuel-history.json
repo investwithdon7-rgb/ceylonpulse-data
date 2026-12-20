@@ -1,0 +1,7 @@
+{
+ "failingSince": "2026-12-20T00:48:01+00:00",
+ "feed": "fuel-history.json",
+ "lastChecked": "2026-12-20T00:48:01+00:00",
+ "lastError": "error '<' not supported between instances of 'float' and 'NoneType'",
+ "maxHours": 74
+}
