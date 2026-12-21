@@ -1,0 +1,7 @@
+{
+ "failingSince": "2026-12-21T09:28:14+00:00",
+ "feed": "governance",
+ "lastChecked": "2026-12-21T09:28:14+00:00",
+ "lastError": "egdi: failed; kept previous",
+ "maxHours": 160
+}
