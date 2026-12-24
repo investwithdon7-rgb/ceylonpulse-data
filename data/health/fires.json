@@ -1,0 +1,7 @@
+{
+ "failingSince": "2026-12-24T19:52:37+00:00",
+ "feed": "fires.json",
+ "lastChecked": "2026-12-24T19:52:37+00:00",
+ "lastError": "source unavailable or page layout changed",
+ "maxHours": 24
+}
