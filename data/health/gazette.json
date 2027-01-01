@@ -1,0 +1,7 @@
+{
+ "failingSince": "2027-01-01T22:42:29+00:00",
+ "feed": "gazette",
+ "lastChecked": "2027-01-01T22:42:29+00:00",
+ "lastError": "extraordinary: page not parsed; kept previous",
+ "maxHours": 48
+}
