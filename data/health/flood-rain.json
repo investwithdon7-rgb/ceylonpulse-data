@@ -1,0 +1,7 @@
+{
+ "failingSince": "2027-01-01T22:32:58+00:00",
+ "feed": "flood-rain",
+ "lastChecked": "2027-01-01T22:32:58+00:00",
+ "lastError": "flood-rain: a source failed; keeping previous data for it",
+ "maxHours": 6
+}
