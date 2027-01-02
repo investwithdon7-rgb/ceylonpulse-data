@@ -1,1 +1,1 @@
-{"generated":"2026-12-26T00:13:55+00:00","fires":[],"days":3,"source":"NASA FIRMS · VIIRS 375 m (NOAA-20 + Suomi-NPP)"}
+{"generated":"2027-01-02T11:03:00+00:00","fires":[{"lat":7.92587,"lon":79.91783,"brightness":335.49,"date":"2027-01-02","time":"0805","satellite":"N20","confidence":"n","frp":3.94,"daynight":"D"},{"lat":6.69462,"lon":81.16772,"brightness":333.2,"date":"2027-01-02","time":"0802","satellite":"N20","confidence":"n","frp":3.04,"daynight":"D"}],"days":3,"source":"NASA FIRMS · VIIRS 375 m (NOAA-20 + Suomi-NPP)"}
