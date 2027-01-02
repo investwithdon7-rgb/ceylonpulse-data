@@ -1,7 +1,7 @@
 {
  "failingSince": "2026-12-31T18:38:52+00:00",
  "feed": "tourism",
- "lastChecked": "2027-01-01T00:21:27+00:00",
+ "lastChecked": "2027-01-02T00:03:16+00:00",
  "lastError": "tourism: weekly report not recognised; keeping previous arrivals",
  "maxHours": 72
 }
